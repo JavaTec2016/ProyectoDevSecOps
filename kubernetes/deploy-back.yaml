@@ -40,7 +40,7 @@ spec:
                 secretKeyRef: { name: secret-mysql, key: MYSQL_PASSWORD }
             #De donde sale el frontend en el cluster (no el localhost)
             - name: PROD_ORIGIN
-              value: "https://13.58.187.69"
+              value: "http://13.58.187.69"
           # checar q si jala el backend
           readinessProbe:
             tcpSocket:
