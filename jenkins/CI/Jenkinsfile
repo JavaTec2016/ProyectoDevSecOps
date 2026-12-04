@@ -54,14 +54,16 @@ pipeline{
         withCredentials([usernamePassword(credentialsId: 'github_jenkins',
                          usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
           sh '''
-            git config user.name  "Jenkins"
-            git config user.email "jenkins@local"
+        set -e
 
-            git fetch origin main:refs/remotes/origin/main || exit /b 1
-            git checkout -B main origin/main || exit /b 1
-            git merge --no-ff %GIT_COMMIT% -m "Merge test into main (build %BUILD_NUMBER%)" || exit /b 1
-            git push "https://%GIT_USER%:%GIT_TOKEN%@github.com/JavaTec2016/ProyectoDevSecOps.git" main || exit /b 1
-          '''
+        git config user.name  "Jenkins"
+        git config user.email "jenkins@local"
+
+        git fetch origin main:refs/remotes/origin/main
+        git checkout -B main origin/main
+        git merge --no-ff "$GIT_COMMIT" -m "Merge test into main (build $BUILD_NUMBER)"
+        git push "https://${GIT_USER}:${GIT_TOKEN}@github.com/JavaTec2016/ProyectoDevSecOps.git" main
+    '''
         }
         slackSend(color: 'good',
                   message: "Merged `test` into `main` (${env.GIT_COMMIT.take(7)}) after build #${env.BUILD_NUMBER}")
