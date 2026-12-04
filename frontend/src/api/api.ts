@@ -8,8 +8,8 @@ class API {
     private constructor(){}
     //direccion
     static __local = 'http://localhost:8000' //minikube IP
-    static __prod = 'https://3.144.245.98:8000'
-    static ROOT = this.__prod;
+    static readonly __prod = 'https://3.144.245.98:8000'
+    static readonly ROOT = this.__prod;
     static API_URL = '/colectas/api/'
     static API_VERSION = 'v1/'
     
