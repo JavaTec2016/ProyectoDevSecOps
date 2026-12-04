@@ -16,6 +16,7 @@ pipeline {
         steps {
             sh '''
                 set -e
+                docker system prune -f
                 docker build --no-cache -t $REGISTRY/api:$IMAGE_TAG  ./backend
                 docker build --no-cache -t $REGISTRY/web:$IMAGE_TAG ./frontend
             '''
