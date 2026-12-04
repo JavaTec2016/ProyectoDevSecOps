@@ -4,13 +4,11 @@ metadata:
   name: backend-service
   labels:
     app: backend
-spec:   
+spec:
+  type: ClusterIP
   ports:
-  - name: backend
-    port: 8000
-    nodePort : 30780
-    targetPort: backendport
-  #type: LoadBalancer
-  type: NodePort
+    - name: backend
+      port: 8000
+      targetPort: backendport
   selector:
-   app: backend
+    app: backend

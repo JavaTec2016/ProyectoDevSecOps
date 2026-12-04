@@ -6,7 +6,7 @@ spec:
   selector:
    matchLabels:
     app: backend
-  replicas: 3
+  replicas: 2
   template:
     metadata:
       labels:
@@ -19,8 +19,7 @@ spec:
           command: ['sh', '-c', 'until nc -z mysql 3306; do echo waiting for mysql; sleep 2; done']
       containers:
         - name: backend
-          image: javatec2016/api:1.0
-          imagePullPolicy: Always
+          image: javatec2016/api:__TAG__
           ports:
             - containerPort: 8000
               name: backendport
@@ -41,7 +40,7 @@ spec:
                 secretKeyRef: { name: secret-mysql, key: MYSQL_PASSWORD }
             #De donde sale el frontend en el cluster (no el localhost)
             - name: PROD_ORIGIN
-              value: "http://192.168.58.2:30080"
+              value: "https://3.144.245.98"
           # checar q si jala el backend
           readinessProbe:
             tcpSocket:
