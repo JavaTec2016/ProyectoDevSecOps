@@ -45,7 +45,7 @@ pipeline{
       steps {
         dir('frontend') { bat 'npm run build' }
         dir('backend') {
-          sh '.venv\\Scripts\\activate.bat && python3 manage.py check'
+          sh '.venv/bin/activate && python3 manage.py check'
         }
       }
     }
