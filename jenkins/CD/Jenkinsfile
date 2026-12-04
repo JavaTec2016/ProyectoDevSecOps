@@ -16,9 +16,8 @@ pipeline {
         steps {
             sh '''
                 set -e
-                docker system prune -f
-                docker build --no-cache -t $REGISTRY/api:$IMAGE_TAG  ./backend
-                docker build --no-cache -t $REGISTRY/web:$IMAGE_TAG ./frontend
+                docker build -t $REGISTRY/api:latest  ./backend
+                docker build -t $REGISTRY/web:latest ./frontend
             '''
         }
     }
@@ -29,8 +28,8 @@ pipeline {
                 sh '''
                     set -e
                     echo "$REG_TOKEN" | docker login -u "$REG_USER" --password-stdin
-                    docker push $REGISTRY/api:$IMAGE_TAG
-                    docker push $REGISTRY/web:$IMAGE_TAG
+                    docker push $REGISTRY/api:latest
+                    docker push $REGISTRY/web:latest
                 '''
             }
         }
@@ -52,7 +51,7 @@ pipeline {
                     echo "Preparando manifiestos..."
                     rm -rf .k8s-render
                     cp -r kubernetes .k8s-render
-                    sed -i "s/__TAG__/$IMAGE_TAG/g" .k8s-render/*.yaml
+                    sed -i "s/__TAG__/latest/g" .k8s-render/*.yaml
 
                     kubectl create namespace $NAMESPACE --dry-run=client -o yaml | kubectl apply -f -
 
