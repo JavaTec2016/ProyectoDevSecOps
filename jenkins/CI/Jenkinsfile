@@ -22,14 +22,14 @@ pipeline{
       }
       steps {
         dir('backend') {
-          bat 'python -m venv .venv && .venv\\Scripts\\activate.bat && pip install -r requirements.txt && python manage.py test'
+          sh 'python -m venv .venv && .venv\\Scripts\\activate.bat && pip install -r requirements.txt && python manage.py test'
         }
       }
     }
     stage('Frontend tests') {
       steps {
         dir('frontend') {
-          bat 'npm ci' //no hay script de pruebas
+          sh 'npm ci' //no hay script de pruebas
         }
       }
     }
@@ -37,7 +37,7 @@ pipeline{
       steps {
         script { scannerHome = tool 'sonarqube_scanner' }
         withSonarQubeEnv('SonnarScanner') {
-          bat "${scannerHome}/bin/sonar-scanner"
+          sh "${scannerHome}/bin/sonar-scanner"
         }
       }
     }
@@ -45,7 +45,7 @@ pipeline{
       steps {
         dir('frontend') { bat 'npm run build' }
         dir('backend') {
-          bat '.venv\\Scripts\\activate.bat && python manage.py check'
+          sh '.venv\\Scripts\\activate.bat && python manage.py check'
         }
       }
     }
@@ -53,7 +53,7 @@ pipeline{
       steps {
         withCredentials([usernamePassword(credentialsId: 'github_jenkins',
                          usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
-          bat '''
+          sh '''
             git config user.name  "Jenkins"
             git config user.email "jenkins@local"
 
@@ -82,7 +82,7 @@ pipeline{
     failure {
       slackSend(color: 'danger',
                 message: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER} (<${env.BUILD_URL}console|console log>)")
-      bat 'git merge --abort || exit /b 1'
+      sh 'git merge --abort || exit /b 1'
     }
     unstable {
       slackSend(color: 'warning',
