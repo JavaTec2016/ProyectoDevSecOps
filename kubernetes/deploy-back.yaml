@@ -20,6 +20,7 @@ spec:
       containers:
         - name: backend
           image: javatec2016/api:__TAG__
+          imagePullPolicy: Always
           ports:
             - containerPort: 8000
               name: backendport

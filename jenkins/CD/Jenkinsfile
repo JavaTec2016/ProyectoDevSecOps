@@ -67,6 +67,10 @@ pipeline {
                     echo "Aplicando manifiestos..."
                     kubectl -n $NAMESPACE apply -f .k8s-render/
                     
+                    echo "Reiniciando deployments..."
+                    kubectl -n $NAMESPACE rollout restart deploy/backend-deployment
+                    kubectl -n $NAMESPACE rollout restart deploy/frontend-deployment
+
                     echo "Verificando deployments..."
                     kubectl -n $NAMESPACE rollout status deploy/mysql --timeout=180s
                     kubectl -n $NAMESPACE rollout status deploy/backend-deployment --timeout=180s
