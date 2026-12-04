@@ -1,5 +1,5 @@
 pipeline {
-  agent { label 'builder' }
+  agent any
   environment {
     REGISTRY  = 'javatec2016'
     IMAGE_TAG = "${env.BUILD_NUMBER}"
