@@ -69,8 +69,8 @@ pipeline {
                     
                     echo "Verificando deployments..."
                     kubectl -n $NAMESPACE rollout status deploy/mysql --timeout=180s
-                    kubectl -n $NAMESPACE rollout status deploy/backend --timeout=180s
-                    kubectl -n $NAMESPACE rollout status deploy/frontend --timeout=180s
+                    kubectl -n $NAMESPACE rollout status deploy/backend-deployment --timeout=180s
+                    kubectl -n $NAMESPACE rollout status deploy/frontend-deployment --timeout=180s
                     kubectl -n $NAMESPACE get deployments
                 '''
             }
