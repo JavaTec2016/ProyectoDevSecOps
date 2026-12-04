@@ -22,7 +22,7 @@ pipeline{
       }
       steps {
         dir('backend') {
-          sh 'python -m venv .venv && .venv\\Scripts\\activate.bat && pip install -r requirements.txt && python manage.py test'
+          sh 'python3 -m venv .venv && .venv\\Scripts\\activate.bat && pip install -r requirements.txt && python manage.py test'
         }
       }
     }
@@ -45,7 +45,7 @@ pipeline{
       steps {
         dir('frontend') { bat 'npm run build' }
         dir('backend') {
-          sh '.venv\\Scripts\\activate.bat && python manage.py check'
+          sh '.venv\\Scripts\\activate.bat && python3 manage.py check'
         }
       }
     }
