@@ -8,7 +8,7 @@ pipeline {
   stages {
     stage('clone repository') {
       steps {
-        bat '''java -version
+        sh '''java -version
             git --version'''
       }
     }
