@@ -1,5 +1,10 @@
 pipeline {
-  agent any
+  agent { label 'builder' }
+  environment {
+    REGISTRY  = 'javatec2016'
+    IMAGE_TAG = "${env.BUILD_NUMBER}"
+    NAMESPACE = 'proyecto'
+  }
   stages {
     stage('clone repository') {
       steps {
@@ -7,32 +12,87 @@ pipeline {
             git --version'''
       }
     }
+    stage('Build images') {
+        steps {
+            sh '''
+                set -e
+                docker build -t $REGISTRY/api:$IMAGE_TAG  ./backend
+                docker build -t $REGISTRY/web:$IMAGE_TAG ./frontend
+            '''
+        }
+    }
+    stage('Push images') {
+        steps {
+            withCredentials([usernamePassword(credentialsId: 'dockerhub-userpass-write',
+                    usernameVariable: 'REG_USER', passwordVariable: 'REG_TOKEN')]) {
+                sh '''
+                    set -e
+                    echo "$REG_TOKEN" | docker login -u "$REG_USER" --password-stdin
+                    docker push $REGISTRY/api:$IMAGE_TAG
+                    docker push $REGISTRY/web:$IMAGE_TAG
+                '''
+            }
+        }
+    }
+    stage('Deploy') {
+        steps {
+            withCredentials([
+                file(credentialsId: 'k3s-kubeconfig', variable: 'KUBECONFIG'),
+                string(credentialsId: 'mysql-root-password', variable: 'MYSQL_ROOT_PASSWORD'),
+                string(credentialsId: 'mysql-user', variable: 'MYSQL_USER'),
+                string(credentialsId: 'mysql-password', variable: 'MYSQL_PASSWORD'),
+                string(credentialsId: 'mysql-database', variable: 'MYSQL_DATABASE')
+            ]) {
+                sh '''
+                    set -e
+                    echo "Verificando conexion con Kubernetes..."
+                    kubectl get nodes
 
-    stage('Despliegue kubernetes') {
-            steps {
-                dir(''){
-                    withCredentials([
-                        string(
-                            credentialsId: 'kubernetes-jenkis-server-account',
-                            variable: 'api_token'
-                        )
-                    ]) {
-                        bat '''
-                            @echo off
-                            echo Verificando conexion con Kubernetes...
+                    echo "Preparando manifiestos..."
+                    rm -rf .k8s-render
+                    cp -r kubernetes .k8s-render
+                    sed -i "s/__TAG__/$IMAGE_TAG/g" .k8s-render/*.yaml
 
-                            kubectl --token "%api_token%" --server https://127.0.0.1:49754 --insecure-skip-tls-verify=true get nodes
+                    kubectl create namespace $NAMESPACE --dry-run=client -o yaml | kubectl apply -f -
 
-                            echo Aplicando manifiesto de Kubernetes...
+                    echo "Creando secreto de MySQL..."
 
-                            kubectl --token "%api_token%" --server https://127.0.0.1:49754 --insecure-skip-tls-verify=true apply -f kubernetes/.
+                    kubectl -n $NAMESPACE create secret generic mysql-secret \
+                     --from-literal=MYSQL_ROOT_PASSWORD="$MYSQL_ROOT_PASSWORD" \
+                     --from-literal=MYSQL_PASSWORD="$MYSQL_PASSWORD" \
+                     --from-literal=MYSQL_DATABASE="$MYSQL_DATABASE" \
+                     --from-literal=MYSQL_USER="$MYSQL_USER" \
+                     --dry-run=client -o yaml | kubectl apply -f -
 
-                            echo Verificando deployments...
-                            kubectl --token "%api_token%" --server https://127.0.0.1:49754 --insecure-skip-tls-verify=true get deployments
-                        '''
-                    }
+                    echo "Aplicando manifiestos..."
+                    kubectl -n $NAMESPACE apply -f .k8s-render/
+                    
+                    echo "Verificando deployments..."
+                    kubectl -n $NAMESPACE rollout status deploy/mysql    --timeout=180s
+                    kubectl -n $NAMESPACE rollout status deploy/backend  --timeout=180s
+                    kubectl -n $NAMESPACE rollout status deploy/frontend --timeout=180s
+                    kubectl -n $NAMESPACE get deployments
+                '''
+            }
+        }
+        post {
+            failure {
+                withCredentials([file(credentialsId: 'k3s-kubeconfig', variable: 'KUBECONFIG')]) {
+                    sh '''
+                        kubectl -n $NAMESPACE rollout undo deploy/backend-deployment  || true
+                        kubectl -n $NAMESPACE rollout undo deploy/frontend-deployment || true
+                    '''
                 }
             }
+        }
+        
+    }
+  }
+    post {
+        
+        always {
+            sh 'docker image prune -f || true'
+            sh 'docker logout || true'
         }
     }
 }

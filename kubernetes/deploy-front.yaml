@@ -14,8 +14,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: javatec2016/web:1.0
-          imagePullPolicy: Always
+          image: javatec2016/web:__TAG__
           ports:
             - containerPort: 80
               name: frontendport
