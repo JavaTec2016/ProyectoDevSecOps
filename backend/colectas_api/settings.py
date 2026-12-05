@@ -160,7 +160,7 @@ CORS_ALLOW_HEADERS = (
     'Content-Type',        # Often required for JSON requests
     'credentials',
 )
-
+SECURE_CROSS_ORIGIN_OPENER_POLICY=None
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
