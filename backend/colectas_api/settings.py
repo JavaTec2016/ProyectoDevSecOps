@@ -183,7 +183,7 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True,
 }
 COOKIE_SECURE   = False
-COOKIE_SAMESITE = 'Lax' if DEBUG else 'None'
+COOKIE_SAMESITE = 'Lax'#'Lax' if DEBUG else 'None'
 
 AUTH_USER_MODEL = "colectas.Userio"
 SPECTACULAR_SETTINGS = {
