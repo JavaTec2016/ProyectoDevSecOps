@@ -7,7 +7,7 @@ spec:
   rules:
     - http:
         paths:
-          - path: /colectas
+          - path: /api
             pathType: Prefix
             backend:
               service:

@@ -26,6 +26,8 @@ spec:
               name: backendport
           # env pa no batallar con archivos adentro de la imagen
           env:
+            - name: DEBUG
+              value: "False"
             - name: DB_HOST
               value: "mysql"
             - name: DB_PORT

@@ -10,7 +10,7 @@ class API {
     static __local = 'http://localhost:8000' //minikube IP
     static readonly __prod = 'http://13.58.187.69'
     static readonly ROOT = this.__prod;
-    static API_URL = '/colectas/api/'
+    static API_URL = '/api/'
     static API_VERSION = 'v1/'
     
     //errores sql
