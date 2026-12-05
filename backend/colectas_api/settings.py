@@ -182,7 +182,7 @@ SIMPLE_JWT = {
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
 }
-COOKIE_SECURE   = not DEBUG
+COOKIE_SECURE   = False
 COOKIE_SAMESITE = 'Lax' if DEBUG else 'None'
 
 AUTH_USER_MODEL = "colectas.Userio"
