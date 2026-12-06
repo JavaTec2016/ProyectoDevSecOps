@@ -9,7 +9,8 @@ import type { FormRows } from "../components/forms/FormComponent";
 
 const labels = {
     'id': 'ID',
-    'nombre': 'Nombre'
+    'nombre': 'Nombre',
+    'prueba': 'Campo de prueba'
 }
 const formConfig: FormRows = [
     [
@@ -19,6 +20,14 @@ const formConfig: FormRows = [
                 name: 'input',
                 type: 'text',
                 label: labels['nombre']
+            }
+        },
+        {
+            field: 'campo prueba',
+            config: {
+                name: 'input',
+                type: 'text',
+                label: labels['prueba']
             }
         }
     ]
@@ -42,15 +51,23 @@ const crudAttributes: CrudComponentAttributes = {
                 value: /^[A-Za-z ]+$/,
                 message: "No se permiten numeros o caracteres espeiales",
             },
+        },
+        'prueba': {
+            required: "Campo requerido",
+            maxLength: { value: 1, message: "No puede superar 1 caracter" },
+            pattern: {
+                value: /^[0-9]+$/,
+                message: "solo se permiten numeros",
+            },
         }
     },
     labelSchema: labels,
-    detailLayout: [['id'], ['nombre']],
+    detailLayout: [['id'], ['nombre', 'prueba']],
     detailPresentation: {
         title: 'Detalles de la categoria',
         subtitle: 'Informacion'
     },
-    tableColumns: ['nombre'],
+    tableColumns: ['nombre', 'prueba'],
     primaryKey: 'id',
     tablePresentation: {
         title: 'Categorias',
