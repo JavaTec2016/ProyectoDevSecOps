@@ -15,7 +15,7 @@ pipeline{
     }
     stage('Backend tests') {
       environment {
-        DB_HOST = 'jenkins_db'
+        DB_HOST = 'db'
         DB_NAME = 'db_colectas_2026'
         DB_USER = 'dominik'
         DB_PASSWORD = 'santiago'
