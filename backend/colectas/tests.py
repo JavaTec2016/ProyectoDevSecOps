@@ -4,7 +4,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from backend.colectas.models import Donador, Donador_Categoria, Userio
+from .models import Donador, Donador_Categoria, Userio
 
 # Create your tests here.
 
