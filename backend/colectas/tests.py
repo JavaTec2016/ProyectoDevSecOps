@@ -22,7 +22,7 @@ class CategoriaAPITests(APITestCase):
             username="testuser",
             password="pass",
         )
-        self.url = reverse("categorias")
+        self.url = "/api/v1/categorias/"
 
     def test_unauthenticated_requests_are_rejected(self):
         get_response = self.client.get(self.url)
