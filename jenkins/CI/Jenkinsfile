@@ -15,7 +15,7 @@ pipeline{
     }
     stage('Backend tests') {
       environment {
-        DB_HOST = 'localhost'
+        DB_HOST = '127.0.0.1'
         DB_NAME = 'db_colectas_2026'
         DB_USER = 'dominik'
         DB_PASSWORD = 'santiago'
@@ -29,7 +29,7 @@ pipeline{
         ]){
           sh '''
             set -e
-  
+
             if ! docker container inspect mysql-test >/dev/null 2>&1; then
               docker run -d \
                 --name mysql-test \
@@ -42,7 +42,7 @@ pipeline{
             else
               docker start mysql-test
             fi
-  
+
             # esperar al arranque BD
             ready=0
             for i in $(seq 1 30); do
@@ -52,12 +52,12 @@ pipeline{
               fi
               sleep 2
             done
-  
+
             if [ "$ready" -ne 1 ]; then
               docker logs --tail 50 mysql-test
               exit 1
             fi
-  
+
             # permisos pa moverle a la BD de pruebas
             printf "GRANT ALL PRIVILEGES ON *.* TO '%s'@'%%'; FLUSH PRIVILEGES;" "$MYSQL_USER" \
               | docker exec -i mysql-test sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root'
