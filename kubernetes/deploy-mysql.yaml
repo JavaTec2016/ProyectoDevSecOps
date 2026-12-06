@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: mysql
-          image: container-registry.oracle.com/mysql/community-server:8.0
+          image: mysql:8.0.46
           imagePullPolicy: IfNotPresent
           #open the port to allow send and receive traffic in teh container
           ports:
