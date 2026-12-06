@@ -17,8 +17,8 @@ pipeline{
       environment {
         DB_HOST = '127.0.0.1'
         DB_NAME = 'db_colectas_2026'
-        DB_USER = 'dominik'
-        DB_PASSWORD = 'santiago'
+        DB_USER = 'root'
+        DB_PASSWORD = 'test'
       }
       steps {
         withCredentials([
@@ -34,9 +34,9 @@ pipeline{
               docker run -d \
                 --name mysql-test \
                 -p 3306:3306 \
-                -e MYSQL_ROOT_PASSWORD \
-                -e MYSQL_USER \
-                -e MYSQL_PASSWORD \
+                -e MYSQL_ROOT_PASSWORD=test \
+                -e MYSQL_USER=test \
+                -e MYSQL_PASSWORD=test \
                 -e MYSQL_DATABASE \
                 mysql:8.0.46
             else
@@ -57,10 +57,6 @@ pipeline{
               docker logs --tail 50 mysql-test
               exit 1
             fi
-
-            # permisos pa moverle a la BD de pruebas
-            printf "GRANT ALL PRIVILEGES ON *.* TO '%s'@'%%'; FLUSH PRIVILEGES;" "$MYSQL_USER" \
-              | docker exec -i mysql-test sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root'
           '''
         }
         dir('backend') {
