@@ -20,6 +20,9 @@ spec:
       labels:
         app: mysql       
     spec:
+      securityContext:
+        appArmorProfile:
+          type: Unconfined
       containers:
         - name: mysql
           image: mysql:8.0.46
@@ -52,3 +55,5 @@ spec:
         - name: mysql-data
           persistentVolumeClaim:
             claimName: mysql-pvc
+
+#kubectl -n proyecto run mysql-test --restart=Never --image=mysql:8.0.46 --env MYSQL_ROOT_PASSWORD=test
