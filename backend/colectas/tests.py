@@ -11,7 +11,7 @@ from .models import Donador, Donador_Categoria, Userio
 
 class BackendSmokeTests(TestCase):
     def test_items_api_returns_saved_records(self):
-        Userio.objects.create(name="juan2")
+        Userio.objects.create(username="juan2")
         response = self.client.get("/api/v1/usuarios/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "juan2")
@@ -50,7 +50,7 @@ class CategoriaAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Donador_Categoria.objects.count(), 1)
-        self.assertEqual(response.data["name"], "New Widget")
+        self.assertEqual(response.data["nombre"], "APITest")
 
 
 
