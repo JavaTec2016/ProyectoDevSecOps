@@ -1,47 +1,59 @@
 from google.cloud import recaptchaenterprise_v1
 from google.cloud.recaptchaenterprise_v1 import Assessment
-PROJECT_ID = '6LcA3gUtAAAAAOiO33F4VHU4YK-Y5vcqQnCLyttZ'
+PROJECT_ID = '6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4'
 SITEKEY = '6LcA3gUtAAAAAOiO33F4VHU4YK-Y5vcqQnCLyttZ'
 def create_assessment(
-    project_id: str, recaptcha_key: str, token: str, recaptcha_action: str
+    project_id: str,
+    recaptcha_site_key: str,
+    token: str,
+    recaptcha_action: str,
+    user_ip_address: str,
+    user_agent: str,
+    ja3: str,
 ) -> Assessment:
-    """Crea una evaluación para analizar el riesgo de una acción de la IU.
+    """Create an assessment to analyze the risk of a UI action.
     Args:
-        project_id: El ID del proyecto de Google Cloud.
-        recaptcha_key: La clave reCAPTCHA asociada con el sitio o la aplicación
-        token: El token generado obtenido del cliente.
-        recaptcha_action: El nombre de la acción que corresponde al token.
+        project_id: GCloud Project ID
+        recaptcha_site_key: Site key obtained by registering a domain/app to use recaptcha services.
+        token: The token obtained from the client on passing the recaptchaSiteKey.
+        recaptcha_action: Action name corresponding to the token.
+        user_ip_address: IP address of the user sending a request.
+        user_agent: User agent is included in the HTTP request in the request header.
+        ja3: JA3 associated with the request.
     """
 
     client = recaptchaenterprise_v1.RecaptchaEnterpriseServiceClient()
 
-    # Establece las propiedades del evento para realizar un seguimiento.
+    # Set the properties of the event to be tracked.
     event = recaptchaenterprise_v1.Event()
-    event.site_key = recaptcha_key
+    event.site_key = recaptcha_site_key
     event.token = token
+    event.user_ip_address = user_ip_address
+    event.user_agent = user_agent
+    event.ja3 = ja3
 
     assessment = recaptchaenterprise_v1.Assessment()
     assessment.event = event
 
     project_name = f"projects/{project_id}"
 
-    # Crea la solicitud de evaluación.
+    # Build the assessment request.
     request = recaptchaenterprise_v1.CreateAssessmentRequest()
     request.assessment = assessment
     request.parent = project_name
 
     response = client.create_assessment(request)
 
-    # Verifica si el token es válido.
+    # Check if the token is valid.
     if not response.token_properties.valid:
         print(
             "The CreateAssessment call failed because the token was "
-            + "invalid for the following reasons: "
+            + "invalid for for the following reasons: "
             + str(response.token_properties.invalid_reason)
         )
         return
 
-    # Verifica si se ejecutó la acción esperada.
+    # Check if the expected action was executed.
     if response.token_properties.action != recaptcha_action:
         print(
             "The action attribute in your reCAPTCHA tag does"
@@ -49,16 +61,16 @@ def create_assessment(
         )
         return
     else:
-        # Obtén la puntuación de riesgo y los motivos.
-        # Para obtener más información sobre cómo interpretar la evaluación, consulta:
-        # https://cloud.google.com/recaptcha/docs/interpret-assessment
+        # Get the risk score and the reason(s)
+        # For more information on interpreting the assessment,
+        # see: https://cloud.google.com/recaptcha-enterprise/docs/interpret-assessment
         for reason in response.risk_analysis.reasons:
             print(reason)
         print(
             "The reCAPTCHA score for this token is: "
             + str(response.risk_analysis.score)
         )
-        # Obtén el nombre de la evaluación (ID). Úsalo para anotar la evaluación.
+        # Get the assessment name (id). Use this to annotate the assessment.
         assessment_name = client.parse_assessment_path(response.name).get("assessment")
         print(f"Assessment name: {assessment_name}")
     return response
