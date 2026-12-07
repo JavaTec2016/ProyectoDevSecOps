@@ -16,7 +16,7 @@ export default function Login() {
                 widgetIdRef.current = window.grecaptcha.enterprise.render(
                     recaptcharef.current,
                     {
-                        sitekey: '6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4',
+                        sitekey: 'SITE_KEY',
                         action: 'LOGIN'
                     }
                 )
@@ -41,7 +41,7 @@ export default function Login() {
     const handleSubmit = async (e:React.SubmitEvent<HTMLFormElement>) =>{
         e.preventDefault();
         (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Autenticando...'
-        const grecaptchaToken = await window.grecaptcha.enterprise.execute('6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4', { action: 'LOGIN' });
+        const grecaptchaToken = await window.grecaptcha.enterprise.execute('SITE_KEY', { action: 'LOGIN' });
         if(!grecaptchaToken){
             toast.error('Complete el captcha');
             (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Ingresar'
@@ -61,7 +61,7 @@ export default function Login() {
     }
   return (
     <div className="container d-flex justify-content-center align-items-center vh-100">
-          {ReactDOM.createPortal(<script src="https://www.google.com/recaptcha/enterprise.js?render=6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4"></script>, document.head)}
+          {ReactDOM.createPortal(<script src="https://www.google.com/recaptcha/enterprise.js?render=SITE_KEY" async defer></script>, document.head)}
         <div className="card shadow p-4" style={{width: "100%", maxWidth:"400px"}}>
             
             <form method="post" role="form" onSubmit={handleSubmit}>
