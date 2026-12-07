@@ -22,14 +22,6 @@ const formConfig: FormRows = [
                 label: labels['nombre']
             }
         },
-        {
-            field: 'campo prueba',
-            config: {
-                name: 'input',
-                type: 'text',
-                label: labels['prueba']
-            }
-        }
     ]
 ]
 
