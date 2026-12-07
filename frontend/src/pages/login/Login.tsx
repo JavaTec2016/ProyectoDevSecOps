@@ -41,9 +41,7 @@ export default function Login() {
     const handleSubmit = async (e:React.SubmitEvent<HTMLFormElement>) =>{
         e.preventDefault();
         (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Autenticando...'
-        const grecaptchaToken = window.grecaptcha.enterprise.getResponse(
-            widgetIdRef.current ?? undefined
-        )
+        const grecaptchaToken = await window.grecaptcha.enterprise.execute('6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4', { action: 'LOGIN' });
         if(!grecaptchaToken){
             toast.error('Complete el captcha');
             (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Ingresar'

@@ -6,6 +6,7 @@ declare global {
                 render: (container: HTMLElement, options: object) => number;
                 getResponse: (widgetId?: number) => string;
                 reset: (widgetId?: number) => void;
+                execute(key:string, params:{[x:string]:any})
             };
         };
     }
