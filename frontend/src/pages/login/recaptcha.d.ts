@@ -2,11 +2,11 @@ declare global {
     interface Window {
         grecaptcha: {
             enterprise: {
-                ready: (callback: () => void) => void;
+                ready: (cb: () => void) => void;
+                execute: (siteKey: string, options: { action: string }) => Promise<string>;
                 render: (container: HTMLElement, options: object) => number;
                 getResponse: (widgetId?: number) => string;
                 reset: (widgetId?: number) => void;
-                execute(key:string, params:{[x:string]:any})
             };
         };
     }
