@@ -3,80 +3,104 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import ReactDOM from 'react-dom'
+
+const SITE_KEY = '6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4';
+
 export default function Login() {
     const { login } = useAuth();
+    const navigate = useNavigate();
     const [user, setUser] = useState('');
     const [pass, setPass] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
     const recaptcharef = useRef<HTMLDivElement>(null);
     const widgetIdRef = useRef<number | null>(null);
 
-    useEffect(()=>{
-        const rendercaptcha = () =>{
-            if(recaptcharef.current && widgetIdRef.current === null){
-                widgetIdRef.current = window.grecaptcha.enterprise.render(
-                    recaptcharef.current,
-                    {
-                        sitekey: '6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4',
-                        action: 'LOGIN'
-                    }
-                )
+    useEffect(() => {
+        const scriptId = 'recaptcha-enterprise-script';
+        if (document.getElementById(scriptId)) return;
+
+        const script = document.createElement('script');
+        script.id = scriptId;
+        script.src = `https://www.google.com/recaptcha/enterprise.js?render=${SITE_KEY}`;
+        script.async = true;
+        document.head.appendChild(script);
+    }, []);
+
+    const getRecaptchaToken = (): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            if (!window.grecaptcha?.enterprise) {
+                reject(new Error('reCAPTCHA script not loaded yet.'));
+                return;
             }
-        };
-        //rendereo a manota
-        if(window.grecaptcha?.enterprise) {
-            window.grecaptcha.enterprise.ready(rendercaptcha)
-        } else {
-            const interval = setInterval(()=>{
-                if(window.grecaptcha?.enterprise) {
-                    window.grecaptcha.enterprise.ready(rendercaptcha)
-                    clearInterval(interval)
+
+            window.grecaptcha.enterprise.ready(async () => {
+                try {
+                    const token = await window.grecaptcha.enterprise.execute(SITE_KEY, {
+                        action: 'LOGIN',
+                    });
+                    resolve(token);
+                } catch (err) {
+                    reject(err);
                 }
-            }, 100)
-        }
-
-
-    }, [])
-
-    const navigate = useNavigate();
+            });
+        });
+    };
+    
     const handleSubmit = async (e:React.SubmitEvent<HTMLFormElement>) =>{
         e.preventDefault();
-        (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Autenticando...'
-        const grecaptchaToken = await window.grecaptcha.enterprise.execute('6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4', { action: 'LOGIN' });
-        if(!grecaptchaToken){
-            toast.error('Complete el captcha');
-            (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Ingresar'
-            return;
-        }
+        setIsLoading(true);
 
-        const msg = await login({username:user, password:pass, grecaptchatoken:grecaptchaToken})
-        if(msg.error){
-            console.error(msg.error)
-            toast.error(msg.error.detail);
-            (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Ingresar'
-            return;
+        try {
+            const grecaptchaToken = await getRecaptchaToken();
+
+            if (!grecaptchaToken) {
+                toast.error('No se pudo validar el captcha');
+                return;
+            }
+
+            const msg = await login({
+                username: user,
+                password: pass,
+                grecaptchatoken: grecaptchaToken,
+            });
+
+            if (msg.error) {
+                console.error(msg.error);
+                toast.error(msg.error.detail);
+                return;
+            }
+
+            toast.success('Bienvenido: ' + user);
+            navigate('/colectas');
+        } catch (error) {
+            console.error(error);
+            toast.error('Error al verificar reCAPTCHA');
+        } finally {
+            setIsLoading(false);
         }
-        toast.success('Bienvenido: ' + user);
-        (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Ingresar'
-        navigate('/colectas');
     }
   return (
     <div className="container d-flex justify-content-center align-items-center vh-100">
-          {ReactDOM.createPortal(<script src="https://www.google.com/recaptcha/enterprise.js?render=6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4 async defer"></script>, document.head)}
         <div className="card shadow p-4" style={{width: "100%", maxWidth:"400px"}}>
-            
             <form method="post" role="form" onSubmit={handleSubmit}>
               
                 <h2 className="text-center mb-4"> Inicie sesion</h2>
         
                     <div className="mb-3">
                     <label className='form-label' htmlFor="">Usuario: </label>
-                    <input className='form-control' type="text" name='usuario' id='usuario' value={user} onChange={e => setUser(e.target.value)} placeholder='Nombre de usuario' />
+                    <input className='form-control' type="text" name='usuario' id='usuario' value={user} onChange={e => setUser(e.target.value)} placeholder='Nombre de usuario' required/>
                     <label className='form-label' htmlFor="">Contraseña: </label>
-                    <input className='form-control' type="password" name='password' id='password' value={pass} onChange={e => setPass(e.target.value)} placeholder='Contraseña'  />
+                    <input className='form-control' type="password" name='password' id='password' value={pass} onChange={e => setPass(e.target.value)} placeholder='Contraseña'  required/>
                     </div>
                     <br />
                     <div ref={recaptcharef} className='mb-3'></div>
-                <input type="submit" value="Ingresar" className="btn btn-primary full-width w-100" id='btnIngresar'/>
+                  <input
+                      type="submit"
+                      value={isLoading ? 'Autenticando...' : 'Ingresar'}
+                      disabled={isLoading}
+                      className="btn btn-primary full-width w-100"
+                      id="btnIngresar"
+                  />
             </form>
             <br />
             <hr />
