@@ -16,7 +16,7 @@ export default function Login() {
                 widgetIdRef.current = window.grecaptcha.enterprise.render(
                     recaptcharef.current,
                     {
-                        sitekey: '6LcA3gUtAAAAAOiO33F4VHU4YK-Y5vcqQnCLyttZ',
+                        sitekey: '6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4',
                         action: 'LOGIN'
                     }
                 )
@@ -44,7 +44,7 @@ export default function Login() {
         const grecaptchaToken = window.grecaptcha.enterprise.getResponse(
             widgetIdRef.current ?? undefined
         )
-        if(!grecaptchaToken && false){
+        if(!grecaptchaToken){
             toast.error('Complete el captcha');
             (document.getElementById('btnIngresar') as HTMLInputElement).value = 'Ingresar'
             return;

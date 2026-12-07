@@ -133,9 +133,9 @@ class CookieLoginView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
         print(str(request.data))
         token = request.data.get('grecaptchatoken')
-        #if token:
-            #assess = create_assessment(project_id=PROJECT_ID, recaptcha_key=SITEKEY, token=token, recaptcha_action='LOGIN')
-            #print(assess)
+        if token:
+            assess = create_assessment(project_id=PROJECT_ID, recaptcha_key=SITEKEY, token=token, recaptcha_action='LOGIN', user_agent=request.headers.get('User-Agent'))
+            print(assess)
 
         res = super().post(request, *args, **kwargs)
         if res.status_code == 200:
