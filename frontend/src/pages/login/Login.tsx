@@ -61,7 +61,7 @@ export default function Login() {
     }
   return (
     <div className="container d-flex justify-content-center align-items-center vh-100">
-        {ReactDOM.createPortal(<script src="https://www.google.com/recaptcha/enterprise.js" async defer></script>, document.head)}
+          {ReactDOM.createPortal(<script src="https://www.google.com/recaptcha/enterprise.js?render=6LdGMkEuAAAAAJY2S8zBnHi2yAjuiyU8X_ulCZa4"></script>, document.head)}
         <div className="card shadow p-4" style={{width: "100%", maxWidth:"400px"}}>
             
             <form method="post" role="form" onSubmit={handleSubmit}>
